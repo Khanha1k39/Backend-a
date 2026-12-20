@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -15,7 +15,7 @@
     <description>Reactive Spring Cloud Gateway edge service for Cinema Booking</description>
 
     <properties>
-        <wiremock.version>3.10.0</wiremock.version>
+        <wiremock.version>3.13.3</wiremock.version>
     </properties>
 
     <dependencies>
