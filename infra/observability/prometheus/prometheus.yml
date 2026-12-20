@@ -1,0 +1,56 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+  external_labels:
+    environment: local
+    project: cinema-booking
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
+
+  - job_name: api-gateway
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["api-gateway:8080"]
+        labels:
+          service: api-gateway
+
+  - job_name: movie-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["movie-service:8081"]
+        labels:
+          service: movie-service
+
+  - job_name: cinema-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["cinema-service:8082"]
+        labels:
+          service: cinema-service
+
+  - job_name: booking-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["booking-service:8083"]
+        labels:
+          service: booking-service
+
+  - job_name: payment-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["payment-service:8084"]
+        labels:
+          service: payment-service
+
+  - job_name: notification-service
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["notification-service:8085"]
+        labels:
+          service: notification-service

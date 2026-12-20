@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Your Cinema Ticket</title>
+</head>
+<body style="margin:0;padding:24px;background-color:#0f172a;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#e2e8f0;">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="max-width:600px;margin:0 auto;background-color:#1e293b;border-radius:16px;overflow:hidden;border:1px solid #334155;">
+    <tr>
+        <td style="background:linear-gradient(135deg,#b91c1c,#f59e0b);padding:24px 32px;text-align:center;">
+            <p style="margin:0;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#fef3c7;">Cinema Booking Confirmation</p>
+            <h1 style="margin:8px 0 0;font-size:26px;color:#ffffff;" th:text="${movieTitle}">Movie Title</h1>
+        </td>
+    </tr>
+    <tr>
+        <td style="padding:28px 32px;">
+            <p style="margin:0 0 18px;font-size:15px;color:#cbd5e1;">
+                Hi <strong style="color:#ffffff;" th:text="${username}">Guest</strong>, your seats are confirmed! Present the QR code below at the cinema entrance.
+            </p>
+
+            <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background-color:#0f172a;border-radius:12px;border:1px dashed #475569;padding:20px;">
+                <tr>
+                    <td style="padding:8px 16px;font-size:13px;color:#94a3b8;width:36%;">Cinema</td>
+                    <td style="padding:8px 16px;font-size:14px;color:#f8fafc;font-weight:600;" th:text="${cinemaName}">Cinema Name</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px 16px;font-size:13px;color:#94a3b8;">Hall</td>
+                    <td style="padding:8px 16px;font-size:14px;color:#f8fafc;font-weight:600;" th:text="${hallName}">Hall 1</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px 16px;font-size:13px;color:#94a3b8;">Showtime</td>
+                    <td style="padding:8px 16px;font-size:14px;color:#fbbf24;font-weight:600;" th:text="${showtimeFormatted}">Monday, 01/01/2026 at 19:30 (GMT+7)</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px 16px;font-size:13px;color:#94a3b8;">Seats</td>
+                    <td style="padding:8px 16px;font-size:14px;color:#f8fafc;font-weight:600;" th:text="${seatCodes}">A5, A6</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px 16px;font-size:13px;color:#94a3b8;">Total Paid</td>
+                    <td style="padding:8px 16px;font-size:16px;color:#34d399;font-weight:700;" th:text="${totalFormatted}">180,000 VND</td>
+                </tr>
+                <tr>
+                    <td style="padding:8px 16px;font-size:13px;color:#94a3b8;">Ticket Code</td>
+                    <td style="padding:8px 16px;font-size:16px;color:#ffffff;font-weight:700;letter-spacing:1.5px;" th:text="${ticketCode}">TKT-123456</td>
+                </tr>
+            </table>
+
+            <div style="text-align:center;margin:28px 0 12px;">
+                <div style="display:inline-block;background-color:#ffffff;padding:12px;border-radius:12px;">
+                    <img src="cid:qrCode" alt="Ticket QR Code" width="200" height="200" style="display:block;"/>
+                </div>
+                <p style="margin:12px 0 0;font-size:13px;color:#94a3b8;">
+                    Scan at check-in &bull; Booking ID: <span th:text="${bookingId}">0000</span>
+                </p>
+            </div>
+        </td>
+    </tr>
+    <tr>
+        <td style="background-color:#0f172a;padding:16px 32px;text-align:center;font-size:12px;color:#64748b;">
+            Enjoy the show! &bull; Cinema Booking Platform
+        </td>
+    </tr>
+</table>
+</body>
+</html>

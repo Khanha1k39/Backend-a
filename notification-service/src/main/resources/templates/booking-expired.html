@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Booking Expired</title>
+</head>
+<body style="margin:0;padding:24px;background-color:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#1e293b;">
+<div style="max-width:560px;margin:0 auto;background:#ffffff;border-radius:12px;border:1px solid #e2e8f0;padding:28px;">
+    <h2 style="margin:0 0 12px;color:#d97706;">Booking Hold Expired</h2>
+    <p style="margin:0 0 16px;line-height:1.6;">
+        Your seat hold for booking <strong th:text="${bookingId}">0000</strong> expired before payment was completed. Your selected seats have been released back to the showtime.
+    </p>
+    <p style="margin:0 0 16px;line-height:1.6;">
+        You can start a new booking anytime if seats are still available.
+    </p>
+    <p style="margin:0;font-size:13px;color:#64748b;">Cinema Booking Platform</p>
+</div>
+</body>
+</html>

@@ -1,0 +1,13 @@
+app:
+  elasticsearch:
+    enabled: false
+
+spring:
+  data:
+    elasticsearch:
+      repositories:
+        enabled: false
+
+management:
+  tracing:
+    enabled: false

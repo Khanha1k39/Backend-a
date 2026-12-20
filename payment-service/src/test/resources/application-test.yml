@@ -1,0 +1,21 @@
+spring:
+  main:
+    allow-bean-definition-overriding: true
+
+app:
+  outbox:
+    poll-interval-ms: 100
+  payment:
+    webhook-secret: test-webhook-secret
+    webhook-url: http://localhost:1/unreachable-in-mockmvc-test
+    provider-delay-ms: 60000
+
+management:
+  tracing:
+    sampling:
+      probability: 0.0
+
+logging:
+  structured:
+    format:
+      console: ""

@@ -1,0 +1,11 @@
+Cinema Booking has been deployed in namespace "{{ .Release.Namespace }}"!
+
+{{- if .Values.ingress.enabled }}
+Endpoints (add to /etc/hosts or C:\Windows\System32\drivers\etc\hosts pointing to your Ingress / minikube IP):
+  Frontend:    http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.frontendHost }}
+  API Gateway: http{{ if .Values.ingress.tls.enabled }}s{{ end }}://{{ .Values.ingress.apiHost }}
+{{- end }}
+
+Check pod status:
+  kubectl get pods -n {{ .Release.Namespace }}
+  kubectl get hpa,pdb,ingress -n {{ .Release.Namespace }}

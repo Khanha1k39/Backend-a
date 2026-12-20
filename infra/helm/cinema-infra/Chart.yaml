@@ -1,0 +1,6 @@
+apiVersion: v2
+name: cinema-infra
+description: Backing infrastructure for Cinema Booking (Postgres, Redis, Kafka KRaft, Keycloak, MongoDB, Mailpit, Elasticsearch)
+type: application
+version: 0.1.0
+appVersion: "1.0.0"

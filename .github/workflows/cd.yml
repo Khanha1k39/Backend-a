@@ -1,0 +1,217 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: "Also trigger production deployment"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  build-and-push:
+    name: Build, Scan & Push (${{ matrix.service }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - service: api-gateway
+            context: "."
+            dockerfile: Dockerfile
+            is_backend: true
+          - service: movie-service
+            context: "."
+            dockerfile: Dockerfile
+            is_backend: true
+          - service: cinema-service
+            context: "."
+            dockerfile: Dockerfile
+            is_backend: true
+          - service: booking-service
+            context: "."
+            dockerfile: Dockerfile
+            is_backend: true
+          - service: payment-service
+            context: "."
+            dockerfile: Dockerfile
+            is_backend: true
+          - service: notification-service
+            context: "."
+            dockerfile: Dockerfile
+            is_backend: true
+          - service: frontend
+            context: "./frontend"
+            dockerfile: ./frontend/Dockerfile
+            is_backend: false
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set lowercase image owner
+        id: repo
+        run: echo "owner=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry (GHCR)
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Extract image metadata (sha + semver)
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.REGISTRY }}/${{ steps.repo.outputs.owner }}/cinema-${{ matrix.service }}
+          tags: |
+            type=sha,prefix=sha-,format=short
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+            type=raw,value=latest,enable={{is_default_branch}}
+
+      - name: Build and push Docker image
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          file: ${{ matrix.dockerfile }}
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: ${{ matrix.is_backend && format('SERVICE={0}', matrix.service) || '' }}
+          cache-from: type=gha,scope=${{ matrix.service }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service }}
+
+      - name: Scan pushed image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: "${{ env.REGISTRY }}/${{ steps.repo.outputs.owner }}/cinema-${{ matrix.service }}@${{ steps.build.outputs.digest }}"
+          severity: CRITICAL,HIGH
+          format: sarif
+          output: trivy-image-${{ matrix.service }}.sarif
+          ignore-unfixed: true
+
+      - name: Upload Trivy image SARIF
+        if: always()
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: trivy-image-${{ matrix.service }}.sarif
+          category: trivy-image-${{ matrix.service }}
+
+  deploy-staging:
+    name: Deploy to Staging
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    environment:
+      name: staging
+      url: https://staging.cinema.example.com
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check KUBECONFIG secret
+        id: check
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::KUBECONFIG secret is not configured for 'staging' environment; skipping Helm deploy."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Helm
+        if: steps.check.outputs.configured == 'true'
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: Deploy with Helm
+        if: steps.check.outputs.configured == 'true'
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "$KUBECONFIG_B64" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          IMAGE_TAG="sha-$(echo '${{ github.sha }}' | cut -c1-7)"
+
+          helm upgrade --install cinema infra/helm/cinema \
+            --namespace cinema-staging --create-namespace \
+            --set global.imageRegistry="${{ env.REGISTRY }}/${OWNER}" \
+            --set global.imagePrefix="cinema-" \
+            --set global.imageTag="${IMAGE_TAG}" \
+            --atomic --timeout 5m
+
+  deploy-production:
+    name: Deploy to Production (Manual Approval)
+    needs: deploy-staging
+    if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.deploy_production)
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+      url: https://cinema.example.com
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check KUBECONFIG secret
+        id: check
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          if [ -z "$KUBECONFIG_B64" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::KUBECONFIG secret is not configured for 'production' environment; skipping Helm deploy."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Helm
+        if: steps.check.outputs.configured == 'true'
+        uses: azure/setup-helm@v4
+        with:
+          version: v3.16.3
+
+      - name: Deploy with Helm
+        if: steps.check.outputs.configured == 'true'
+        env:
+          KUBECONFIG_B64: ${{ secrets.KUBECONFIG }}
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "$KUBECONFIG_B64" | base64 -d > "$HOME/.kube/config"
+          chmod 600 "$HOME/.kube/config"
+
+          OWNER="$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')"
+          if [[ "${{ github.ref }}" == refs/tags/v* ]]; then
+            IMAGE_TAG="${GITHUB_REF_NAME#v}"
+          else
+            IMAGE_TAG="sha-$(echo '${{ github.sha }}' | cut -c1-7)"
+          fi
+
+          helm upgrade --install cinema infra/helm/cinema \
+            --namespace cinema-prod --create-namespace \
+            --set global.imageRegistry="${{ env.REGISTRY }}/${OWNER}" \
+            --set global.imagePrefix="cinema-" \
+            --set global.imageTag="${IMAGE_TAG}" \
+            --set ingress.tls.enabled=true \
+            --set ingress.tls.clusterIssuer=letsencrypt-prod \
+            --atomic --timeout 5m

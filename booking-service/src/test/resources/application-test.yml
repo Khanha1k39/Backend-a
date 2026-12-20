@@ -1,0 +1,28 @@
+spring:
+  kafka:
+    consumer:
+      auto-offset-reset: earliest
+
+app:
+  outbox:
+    enabled: true
+    poll-interval-ms: 200
+  inbox:
+    enabled: true
+  booking:
+    hold-ttl-seconds: 600
+    expiry-poll-interval-ms: 60000
+    queue-admit-interval-ms: 60000
+    queue-admit-per-second: 5
+
+management:
+  tracing:
+    enabled: false
+  otlp:
+    tracing:
+      endpoint: http://localhost:4318/v1/traces
+
+logging:
+  structured:
+    format:
+      console: ""

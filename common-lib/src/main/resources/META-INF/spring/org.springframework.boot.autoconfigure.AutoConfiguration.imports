@@ -1,0 +1,6 @@
+com.cinema.common.event.EventJsonAutoConfiguration
+com.cinema.common.outbox.OutboxAutoConfiguration
+com.cinema.common.inbox.InboxAutoConfiguration
+com.cinema.common.kafka.KafkaCommonAutoConfiguration
+com.cinema.common.security.ResourceServerAutoConfiguration
+com.cinema.common.web.WebCommonAutoConfiguration

@@ -1,0 +1,9 @@
+grpc:
+  server:
+    port: -1
+    in-process-name: cinema-test
+    health-service-enabled: true
+
+management:
+  tracing:
+    enabled: false

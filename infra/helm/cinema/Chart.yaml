@@ -1,0 +1,13 @@
+apiVersion: v2
+name: cinema
+description: Cinema Booking microservices platform (Spring Boot 3.4 + React frontend)
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+keywords:
+  - cinema
+  - spring-boot
+  - microservices
+  - booking
+maintainers:
+  - name: Cinema Platform Team

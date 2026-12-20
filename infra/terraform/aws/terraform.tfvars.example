@@ -1,0 +1,20 @@
+aws_region         = "ap-southeast-1"
+project_name       = "cinema-booking"
+environment        = "staging"
+single_nat_gateway = true
+
+eks_cluster_version     = "1.31"
+eks_node_instance_types = ["t3.large"]
+eks_node_min_size       = 2
+eks_node_desired_size   = 2
+eks_node_max_size       = 5
+
+rds_instance_class = "db.t4g.micro"
+rds_multi_az       = false
+
+redis_node_type          = "cache.t4g.micro"
+redis_num_cache_clusters = 1
+
+# Set true to provision managed Kafka (MSK); leave false to run KRaft Kafka in-cluster via cinema-infra
+enable_msk        = false
+msk_instance_type = "kafka.t3.small"

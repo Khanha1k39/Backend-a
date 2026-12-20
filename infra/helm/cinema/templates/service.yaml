@@ -1,0 +1,30 @@
+{{- $root := . -}}
+{{- range $name, $svc := .Values.services }}
+{{- if $svc.enabled }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+  labels:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+    {{- include "cinema.commonLabels" $root | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: {{ $name }}
+    app.kubernetes.io/instance: {{ $root.Release.Name }}
+  ports:
+    - name: http
+      port: {{ $svc.port }}
+      targetPort: http
+      protocol: TCP
+    {{- range $extra := $svc.extraPorts }}
+    - name: {{ $extra.name }}
+      port: {{ $extra.port }}
+      targetPort: {{ $extra.name }}
+      protocol: TCP
+    {{- end }}
+{{- end }}
+{{- end }}

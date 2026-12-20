@@ -1,0 +1,69 @@
+groups:
+  - name: cinema-service-health
+    interval: 30s
+    rules:
+      - alert: ServiceDown
+        expr: up{job!="prometheus"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Prometheus cannot scrape {{ $labels.job }} ({{ $labels.instance }}) for more than 1 minute."
+
+      - alert: High5xxErrorRate
+        expr: |
+          (
+            sum by (application) (rate(http_server_requests_seconds_count{status=~"5.."}[5m]))
+            /
+            clamp_min(sum by (application) (rate(http_server_requests_seconds_count[5m])), 0.001)
+          ) > 0.05
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High HTTP 5xx error rate on {{ $labels.application }}"
+          description: "{{ $labels.application }} has a 5xx error rate of {{ $value | humanizePercentage }} over the last 5 minutes (threshold: 5%)."
+
+      - alert: HighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (application, le) (rate(http_server_requests_seconds_bucket{uri!~"/actuator.*"}[5m]))
+          ) > 1.0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High p95 latency on {{ $labels.application }}"
+          description: "{{ $labels.application }} p95 HTTP latency is {{ $value | humanizeDuration }} (threshold: 1s)."
+
+      - alert: CircuitBreakerOpen
+        expr: resilience4j_circuitbreaker_state{state="open"} == 1
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Circuit breaker {{ $labels.name }} is OPEN on {{ $labels.application }}"
+          description: "Resilience4j circuit breaker {{ $labels.name }} in {{ $labels.application }} has been open for more than 1 minute."
+
+  - name: cinema-business-alerts
+    interval: 30s
+    rules:
+      - alert: OutboxPendingHigh
+        expr: outbox_pending > 50
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High unpublished outbox backlog on {{ $labels.application }}"
+          description: "{{ $labels.application }} has {{ $value }} unpublished events in outbox_event for over 2 minutes. Check Kafka connectivity."
+
+      - alert: BookingSeatConflictSpike
+        expr: sum(rate(booking_seat_conflict_total[2m])) > 5
+        for: 1m
+        labels:
+          severity: info
+        annotations:
+          summary: "Spike in seat booking conflicts"
+          description: "Seat conflicts are occurring at {{ $value | printf \"%.2f\" }}/s over the last 2 minutes (possible hot showtime surge or load test)."

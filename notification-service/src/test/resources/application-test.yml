@@ -1,0 +1,17 @@
+app:
+  notification:
+    retry:
+      attempts: 3
+      delay-ms: 100
+      multiplier: 2.0
+      max-delay-ms: 500
+
+management:
+  tracing:
+    sampling:
+      probability: 0.0
+
+logging:
+  structured:
+    format:
+      console: ""

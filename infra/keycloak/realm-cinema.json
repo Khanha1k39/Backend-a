@@ -1,0 +1,92 @@
+{
+  "realm": "cinema",
+  "enabled": true,
+  "displayName": "Cinema Booking",
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "loginWithEmailAllowed": true,
+  "resetPasswordAllowed": false,
+  "accessTokenLifespan": 1800,
+  "ssoSessionIdleTimeout": 7200,
+  "roles": {
+    "realm": [
+      { "name": "USER", "description": "Customer who can book tickets" },
+      { "name": "STAFF", "description": "Cinema staff - ticket check-in" },
+      { "name": "ADMIN", "description": "Administrator - manage movies & showtimes" }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-cinema",
+    "composite": true,
+    "composites": {
+      "realm": ["USER", "offline_access", "uma_authorization"]
+    }
+  },
+  "clients": [
+    {
+      "clientId": "cinema-web",
+      "name": "Cinema Web (SPA)",
+      "enabled": true,
+      "publicClient": true,
+      "protocol": "openid-connect",
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": true,
+      "implicitFlowEnabled": false,
+      "redirectUris": [
+        "http://localhost:3000/*",
+        "http://localhost:5173/*",
+        "http://cinema.localhost/*",
+        "https://cinema.example.com/*"
+      ],
+      "webOrigins": ["+"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "defaultClientScopes": ["web-origins", "acr", "profile", "roles", "basic", "email"]
+    }
+  ],
+  "users": [
+    {
+      "username": "user1",
+      "email": "user1@cinema.local",
+      "firstName": "Nguyen",
+      "lastName": "Van A",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "user1", "temporary": false }],
+      "realmRoles": ["default-roles-cinema", "USER"]
+    },
+    {
+      "username": "user2",
+      "email": "user2@cinema.local",
+      "firstName": "Tran",
+      "lastName": "Thi B",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "user2", "temporary": false }],
+      "realmRoles": ["default-roles-cinema", "USER"]
+    },
+    {
+      "username": "staff",
+      "email": "staff@cinema.local",
+      "firstName": "Le",
+      "lastName": "Staff",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "staff", "temporary": false }],
+      "realmRoles": ["default-roles-cinema", "STAFF"]
+    },
+    {
+      "username": "admin",
+      "email": "admin@cinema.local",
+      "firstName": "Pham",
+      "lastName": "Admin",
+      "enabled": true,
+      "emailVerified": true,
+      "credentials": [{ "type": "password", "value": "admin", "temporary": false }],
+      "realmRoles": ["default-roles-cinema", "USER", "ADMIN"]
+    }
+  ]
+}

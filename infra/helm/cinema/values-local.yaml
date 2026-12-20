@@ -1,0 +1,84 @@
+# Local Minikube overrides
+# Images are built directly into Minikube's Docker daemon as cinema/<svc>:local
+
+global:
+  imageRegistry: "cinema"
+  imagePrefix: ""
+  imageTag: "local"
+  imagePullPolicy: IfNotPresent
+
+commonEnv:
+  KEYCLOAK_ISSUER: "http://auth.cinema.localhost/realms/cinema"
+  KEYCLOAK_JWK_SET_URI: "http://keycloak:8080/realms/cinema/protocol/openid-connect/certs"
+  OTLP_TRACING_ENDPOINT: "http://tempo:4318/v1/traces"
+  TRACING_SAMPLING_PROBABILITY: "1.0"
+  JAVA_TOOL_OPTIONS: "-XX:MaxRAMPercentage=70 -XX:+UseSerialGC -Xss512k -XX:TieredStopAtLevel=1 -XX:+ExitOnOutOfMemoryError"
+
+ingress:
+  enabled: true
+  className: nginx
+  frontendHost: cinema.localhost
+  apiHost: api.cinema.localhost
+  tls:
+    enabled: false
+
+services:
+  api-gateway:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 100m, memory: 224Mi }
+      limits: { cpu: 500m, memory: 448Mi }
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 3
+    pdb:
+      enabled: false
+
+  movie-service:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: 500m, memory: 448Mi }
+    pdb:
+      enabled: false
+
+  cinema-service:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: 500m, memory: 448Mi }
+    pdb:
+      enabled: false
+
+  booking-service:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 150m, memory: 288Mi }
+      limits: { cpu: 600m, memory: 512Mi }
+    hpa:
+      enabled: true
+      minReplicas: 1
+      maxReplicas: 4
+    pdb:
+      enabled: false
+
+  payment-service:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 100m, memory: 256Mi }
+      limits: { cpu: 500m, memory: 448Mi }
+    pdb:
+      enabled: false
+
+  notification-service:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 100m, memory: 224Mi }
+      limits: { cpu: 400m, memory: 448Mi }
+
+  frontend:
+    replicaCount: 1
+    resources:
+      requests: { cpu: 50m, memory: 48Mi }
+      limits: { cpu: 200m, memory: 128Mi }

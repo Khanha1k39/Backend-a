@@ -1,0 +1,54 @@
+# Local Minikube overrides (smaller storage & memory footprint)
+
+postgres:
+  storageSize: 2Gi
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { cpu: 500m, memory: 384Mi }
+
+redis:
+  maxMemory: "128mb"
+  storageSize: 512Mi
+  resources:
+    requests: { cpu: 50m, memory: 96Mi }
+    limits: { cpu: 250m, memory: 192Mi }
+
+kafka:
+  heapOpts: "-Xmx320m -Xms192m"
+  storageSize: 2Gi
+  resources:
+    requests: { cpu: 150m, memory: 320Mi }
+    limits: { cpu: 500m, memory: 512Mi }
+
+keycloak:
+  hostname: "http://auth.cinema.localhost"
+  ingress:
+    enabled: true
+    className: nginx
+    host: auth.cinema.localhost
+    tls:
+      enabled: false
+  resources:
+    requests: { cpu: 150m, memory: 384Mi }
+    limits: { cpu: 800m, memory: 640Mi }
+
+mongo:
+  storageSize: 1Gi
+  resources:
+    requests: { cpu: 100m, memory: 192Mi }
+    limits: { cpu: 400m, memory: 384Mi }
+
+mailpit:
+  resources:
+    requests: { cpu: 25m, memory: 48Mi }
+    limits: { cpu: 150m, memory: 128Mi }
+
+# Toggle off via `--set elasticsearch.enabled=false` on tight-RAM laptops
+# (movie-service falls back to PostgreSQL ILIKE search when ES_ENABLED=false)
+elasticsearch:
+  enabled: true
+  javaOpts: "-Xms256m -Xmx256m"
+  storageSize: 1Gi
+  resources:
+    requests: { cpu: 150m, memory: 384Mi }
+    limits: { cpu: 500m, memory: 768Mi }

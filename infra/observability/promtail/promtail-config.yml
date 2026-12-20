@@ -1,0 +1,61 @@
+server:
+  http_listen_port: 9080
+  grpc_listen_port: 0
+  log_level: warn
+
+positions:
+  filename: /tmp/positions.yaml
+
+clients:
+  - url: http://loki:3100/loki/api/v1/push
+
+scrape_configs:
+  - job_name: docker-cinema
+    docker_sd_configs:
+      - host: unix:///var/run/docker.sock
+        refresh_interval: 5s
+        filters:
+          - name: label
+            values: ["logging=promtail"]
+    relabel_configs:
+      - source_labels: ["__meta_docker_container_label_com_docker_compose_service"]
+        target_label: service
+      - source_labels: ["__meta_docker_container_name"]
+        regex: "/(.*)"
+        target_label: container
+      - source_labels: ["__meta_docker_container_log_stream"]
+        target_label: stream
+    pipeline_stages:
+      - docker: {}
+      # Parse Spring Boot 3.4 ECS JSON logs (keys contain dots, e.g. "log.level", "trace.id")
+      - json:
+          expressions:
+            level: '"log.level"'
+            ecs_service: '"service.name"'
+            traceId: '"trace.id"'
+            spanId: '"span.id"'
+            logger: '"log.logger"'
+            timestamp: '"@timestamp"'
+      # Fallback if non-ECS JSON logs use camelCase/short fields
+      - json:
+          expressions:
+            level_alt: level
+            traceId_alt: traceId
+      - template:
+          source: level
+          template: '{{ if .Value }}{{ .Value }}{{ else if .level_alt }}{{ .level_alt }}{{ else }}INFO{{ end }}'
+      - template:
+          source: traceId
+          template: '{{ if .Value }}{{ .Value }}{{ else }}{{ .traceId_alt }}{{ end }}'
+      - labels:
+          level:
+      # Store traceId/spanId as structured metadata (low-cardinality labels, fast trace->log lookup)
+      - structured_metadata:
+          traceId:
+          spanId:
+          logger:
+      - timestamp:
+          source: timestamp
+          format: RFC3339Nano
+          fallback_formats:
+            - RFC3339

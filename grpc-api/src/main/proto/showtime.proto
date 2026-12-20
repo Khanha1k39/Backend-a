@@ -1,0 +1,41 @@
+syntax = "proto3";
+
+package cinema.showtime.v1;
+
+option java_multiple_files = true;
+option java_package = "com.cinema.grpc.showtime.v1";
+option java_outer_classname = "ShowtimeProto";
+
+// Served by cinema-service (port 9090), consumed by booking-service.
+service ShowtimeGrpcService {
+  // Returns showtime info + full seat layout with prices. NOT_FOUND if the showtime does not exist.
+  rpc GetShowtime (GetShowtimeRequest) returns (ShowtimeReply);
+}
+
+message GetShowtimeRequest {
+  int64 showtime_id = 1;
+}
+
+message SeatInfo {
+  string code = 1;    // e.g. "A5"
+  string row = 2;     // e.g. "A"
+  int32 number = 3;   // e.g. 5
+  string type = 4;    // STANDARD | VIP | COUPLE
+  string price = 5;   // decimal as string, VND, e.g. "112500"
+}
+
+message ShowtimeReply {
+  int64 id = 1;
+  int64 movie_id = 2;
+  string movie_title = 3;
+  string poster_url = 4;
+  int64 cinema_id = 5;
+  string cinema_name = 6;
+  int64 hall_id = 7;
+  string hall_name = 8;
+  string start_time = 9;   // ISO-8601 instant (UTC)
+  string end_time = 10;    // ISO-8601 instant (UTC)
+  string base_price = 11;  // decimal as string
+  bool hot = 12;           // hot showtime => virtual queue required
+  repeated SeatInfo seats = 13;
+}
