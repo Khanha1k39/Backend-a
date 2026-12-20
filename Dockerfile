@@ -26,7 +26,7 @@ RUN --mount=type=cache,target=/root/.m2,sharing=locked \
 RUN java -Djarmode=tools -jar ${SERVICE}/target/${SERVICE}.jar extract --layers --launcher --destination /extracted
 
 ############################ runtime ############################
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 ARG SERVICE
 LABEL org.opencontainers.image.source="https://github.com/your-github/cinema-booking" \
       org.opencontainers.image.title="${SERVICE}"
