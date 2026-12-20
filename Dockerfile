@@ -4,7 +4,7 @@
 # Build context = repository root (needs common-lib, grpc-api and the parent pom).
 
 ############################ build ############################
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 ARG SERVICE
 WORKDIR /workspace
 
