@@ -1,4 +1,4 @@
-﻿<?xml version="1.0" encoding="UTF-8"?>
+<?xml version="1.0" encoding="UTF-8"?>
 <project xmlns="http://maven.apache.org/POM/4.0.0"
          xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
@@ -14,7 +14,7 @@
     <description>Movie catalog service with Redis cache-aside, Elasticsearch search, and Spring Cloud Contract producer</description>
 
     <properties>
-        <spring-cloud-contract.version>4.2.0</spring-cloud-contract.version>
+        <spring-cloud-contract.version>5.0.3</spring-cloud-contract.version>
     </properties>
 
     <dependencies>
