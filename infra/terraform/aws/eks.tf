@@ -1,6 +1,6 @@
 module "eks" {
   source  = "terraform-aws-modules/eks/aws"
-  version = "~> 20.24"
+  version = "~> 21.30"
 
   cluster_name    = "${local.name_prefix}-eks"
   cluster_version = var.eks_cluster_version
