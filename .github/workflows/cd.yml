@@ -57,7 +57,7 @@ jobs:
             is_backend: false
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set lowercase image owner
         id: repo
@@ -122,7 +122,7 @@ jobs:
       url: https://staging.cinema.example.com
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check KUBECONFIG secret
         id: check
@@ -171,7 +171,7 @@ jobs:
       url: https://cinema.example.com
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Check KUBECONFIG secret
         id: check
